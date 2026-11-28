@@ -48,7 +48,7 @@ function SalaryForm({ onClose }: { onClose: () => void }) {
   return (
     <form onSubmit={submit} className="space-y-5">
       <AmountInput
-        autoFocus
+        data-autofocus
         aria-label={`Salary for ${title}`}
         placeholder="0"
         value={amount}

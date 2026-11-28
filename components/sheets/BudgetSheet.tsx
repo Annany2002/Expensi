@@ -38,7 +38,7 @@ function BudgetForm({ onClose }: { onClose: () => void }) {
   return (
     <form onSubmit={submit} className="space-y-5">
       <AmountInput
-        autoFocus
+        data-autofocus
         aria-label={`Budget for ${title}`}
         placeholder="0"
         value={value}

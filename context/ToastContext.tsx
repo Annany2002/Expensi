@@ -1,6 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
@@ -79,62 +80,51 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     ),
   };
 
-  // An open <dialog> sits in the browser's top layer, above everything shown before it.
-  // Re-showing this popover puts the toasts back on top, both when a toast arrives and
-  // when a sheet opens while toasts are still on screen.
-  const stackRef = useRef<HTMLDivElement>(null);
-  const hasToasts = toasts.length > 0;
+  // While a sheet is open, everything outside it is inert: unclickable and hidden from screen
+  // readers. So the toasts are drawn inside the topmost open sheet, or in the page otherwise.
+  const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    const el = stackRef.current;
-    if (!el?.showPopover) return;
-    const raise = () => {
-      if (el.matches(':popover-open')) el.hidePopover();
-      el.showPopover();
+    const update = () => {
+      const open = document.querySelectorAll('dialog[open]');
+      setHost((open[open.length - 1] as HTMLElement | undefined) ?? document.body);
     };
-    if (!hasToasts) {
-      if (el.matches(':popover-open')) el.hidePopover();
-      return;
-    }
-    raise();
-    const observer = new MutationObserver((changes) => {
-      if (changes.some((c) => c.target instanceof HTMLDialogElement && c.target.open)) raise();
-    });
+    update();
+    const observer = new MutationObserver(update);
     observer.observe(document.body, { subtree: true, attributeFilter: ['open'] });
     return () => observer.disconnect();
-  }, [hasToasts, toasts]);
+  }, []);
+
+  const stack = (
+    <div className="pointer-events-none fixed inset-x-4 top-20 z-50 flex flex-col gap-2 sm:right-6 sm:left-auto sm:w-96">
+      {toasts.map((t) => (
+        <div
+          key={t.id}
+          role={t.type === 'error' ? 'alert' : 'status'}
+          className={`bg-ink text-paper pointer-events-auto flex items-start justify-between gap-3 px-4 py-3 text-sm ${
+            t.type === 'error' || t.type === 'warning' ? 'border-accent border-l-4' : ''
+          }`}
+        >
+          <div>
+            <p className="font-semibold">{t.title}</p>
+            {t.description && <p className="mt-0.5 opacity-80">{t.description}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={() => removeToast(t.id)}
+            aria-label="Dismiss"
+            className="-my-3 -mr-4 grid size-11 shrink-0 place-items-center opacity-70 hover:opacity-100"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <ToastContext.Provider value={{ toasts, addToast, removeToast, toast }}>
       {children}
-
-      <div
-        ref={stackRef}
-        popover="manual"
-        className="pointer-events-none inset-x-4 top-20 bottom-auto m-0 flex w-auto flex-col gap-2 overflow-visible border-0 bg-transparent p-0 sm:right-6 sm:left-auto sm:w-96"
-      >
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            role={t.type === 'error' ? 'alert' : 'status'}
-            className={`bg-ink text-paper pointer-events-auto flex items-start justify-between gap-3 px-4 py-3 text-sm ${
-              t.type === 'error' || t.type === 'warning' ? 'border-accent border-l-4' : ''
-            }`}
-          >
-            <div>
-              <p className="font-semibold">{t.title}</p>
-              {t.description && <p className="mt-0.5 opacity-80">{t.description}</p>}
-            </div>
-            <button
-              type="button"
-              onClick={() => removeToast(t.id)}
-              aria-label="Dismiss"
-              className="-mt-1 -mr-2 grid size-8 shrink-0 place-items-center opacity-70 hover:opacity-100"
-            >
-              <X size={14} />
-            </button>
-          </div>
-        ))}
-      </div>
+      {host && createPortal(stack, host)}
     </ToastContext.Provider>
   );
 }

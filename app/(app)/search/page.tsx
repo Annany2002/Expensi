@@ -6,6 +6,7 @@ import { useStore, type Expense } from '@/context/StoreContext';
 import { shortDate } from '@/lib/month';
 import Chip from '@/components/ui/Chip';
 import Empty from '@/components/ui/Empty';
+import { ScreenSkeleton } from '@/components/ui/Skeleton';
 import { Dot } from '@/components/categories/ColorSwatches';
 import { PAYMENT_METHODS } from '@/components/categories/constants';
 
@@ -14,7 +15,7 @@ const MAX_ROWS = 200;
 const RECENT_ROWS = 20;
 
 export default function SearchPage() {
-  const { allExpenses, allCategories, setSelectedMonth, formatINR } = useStore();
+  const { initialLoading, allExpenses, allCategories, setSelectedMonth, formatINR } = useStore();
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [categoryName, setCategoryName] = useState<string | null>(null);
@@ -65,6 +66,8 @@ export default function SearchPage() {
     setSelectedMonth(exp.month);
     router.push(`/categories/${exp.categoryId}`);
   };
+
+  if (initialLoading) return <ScreenSkeleton />;
 
   return (
     <div>

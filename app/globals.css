@@ -71,6 +71,15 @@
   outline-offset: 2px;
 }
 
+/* Fields are underlined, so focus thickens the underline instead of drawing a box.
+   Unlayered and after the rule above, so it wins over the general focus outline. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: inset 0 -1px 0 var(--ink);
+}
+
 html:has(dialog[open]) {
   overflow: hidden;
 }
@@ -169,14 +178,6 @@ input:disabled {
 
   body {
     overflow-x: hidden;
-  }
-
-  /* Fields are underlined, so focus thickens the underline instead of drawing a box. */
-  input:focus-visible,
-  textarea:focus-visible,
-  select:focus-visible {
-    outline: none;
-    box-shadow: inset 0 -1px 0 var(--ink);
   }
 }
 

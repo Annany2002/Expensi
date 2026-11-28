@@ -6,7 +6,7 @@ import { useToast } from '@/context/ToastContext';
 import { monthTitle } from '@/lib/month';
 import Sheet from '@/components/ui/Sheet';
 import Button from '@/components/ui/Button';
-import { Label, inputClass } from '@/components/ui/Field';
+import { Label, inputClass, noArrows } from '@/components/ui/Field';
 import ColorSwatches from '@/components/categories/ColorSwatches';
 import { PRESET_COLORS } from '@/components/categories/constants';
 
@@ -44,7 +44,7 @@ function NewCategoryForm({ onClose }: { onClose: () => void }) {
         <Label htmlFor="new-cat-name">Name</Label>
         <input
           id="new-cat-name"
-          autoFocus
+          data-autofocus
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Groceries"
@@ -61,7 +61,7 @@ function NewCategoryForm({ onClose }: { onClose: () => void }) {
           value={limit}
           onChange={(e) => setLimit(e.target.value)}
           placeholder="No limit"
-          className={`${inputClass} tabular-nums`}
+          className={`${inputClass} ${noArrows} tabular-nums`}
         />
       </div>
       <div>

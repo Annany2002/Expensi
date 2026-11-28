@@ -19,9 +19,16 @@ export default function Sheet({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // React 19 focuses autoFocus fields while the dialog is still hidden, so focus here instead.
+      dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
+
+  // A backdrop click must start and end outside the panel; dragging out of a field is not a close.
+  const pressedOnBackdrop = useRef(false);
 
   return (
     <dialog
@@ -32,9 +39,16 @@ export default function Sheet({
         e.preventDefault();
         onClose();
       }}
+      onClose={() => {
+        if (open) onClose();
+      }}
+      onPointerDown={(e) => {
+        pressedOnBackdrop.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
-        // The dialog has no padding, so a click whose target is the dialog itself is a backdrop click
-        if (e.target === e.currentTarget) onClose();
+        // The dialog has no padding, so a click whose target is the dialog itself is a backdrop click.
+        if (pressedOnBackdrop.current && e.target === e.currentTarget) onClose();
+        pressedOnBackdrop.current = false;
       }}
     >
       {open && (

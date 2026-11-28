@@ -18,10 +18,12 @@ export default function PaceBlock({ runway }: { runway: Runway }) {
         <div>
           <p className="label">Safe to spend a day</p>
           <p className="figure mt-1 text-4xl tabular-nums">
-            {formatINR(Math.round(runway.safeDailyAllowance))}
+            {formatINR(Math.max(0, Math.round(runway.safeDailyAllowance)))}
           </p>
           <p className="text-muted mt-1 text-sm">
-            {runway.daysRemaining > 0 ? `${runway.daysRemaining} days left` : 'Month closed'}
+            {runway.daysRemaining > 0
+              ? `${runway.daysRemaining} day${runway.daysRemaining === 1 ? '' : 's'} left`
+              : 'Last day of the month'}
           </p>
         </div>
         <div className="border-ink border-l pl-4">

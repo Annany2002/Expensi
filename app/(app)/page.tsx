@@ -39,7 +39,7 @@ export default function TodayPage() {
             onOpenRollover={() => setSheet('rollover')}
           />
           <IncomeBlock onEdit={() => setSheet('salary')} />
-          {runway && <PaceBlock runway={runway} />}
+          {runway?.isCurrentMonth && <PaceBlock runway={runway} />}
           <AllTimeBlock spent={spent} />
         </div>
         <div className="space-y-10">

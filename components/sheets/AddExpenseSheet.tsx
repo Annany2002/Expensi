@@ -111,7 +111,7 @@ function AddExpenseForm({ initialCategoryId, onClose, onNeedCategory }: Omit<Pro
   return (
     <form onSubmit={submit} className="space-y-5">
       <AmountInput
-        autoFocus
+        data-autofocus
         aria-label={isEmi ? 'Total amount' : 'Amount'}
         placeholder="0"
         value={amount}

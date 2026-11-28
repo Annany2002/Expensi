@@ -50,6 +50,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`dark ${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Applies the saved theme before first paint; dark stays the default, as in the store. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(localStorage.getItem('expensi-theme')==='light')document.documentElement.classList.remove('dark')}catch(e){}",
+          }}
+        />
+      </head>
       <body className="bg-paper text-ink min-h-dvh font-sans antialiased">
         <ToastProvider>
           <StoreProvider>{children}</StoreProvider>

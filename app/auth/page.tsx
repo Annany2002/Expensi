@@ -147,11 +147,7 @@ export default function AuthPage() {
         </div>
 
         <div>
-          <div
-            role="tablist"
-            aria-label="Account"
-            className="border-ink grid grid-cols-2 border-b-2"
-          >
+          <div role="group" aria-label="Account" className="border-ink grid grid-cols-2 border-b-2">
             {[
               { login: true, label: 'Sign in' },
               { login: false, label: 'Create account' },
@@ -159,13 +155,12 @@ export default function AuthPage() {
               <button
                 key={t.label}
                 type="button"
-                role="tab"
-                aria-selected={isLogin === t.login}
+                aria-pressed={isLogin === t.login}
                 onClick={() => switchMode(t.login)}
-                className={`min-h-11 pb-1 text-left font-serif text-2xl ${
+                className={`-mb-0.5 min-h-11 border-b-[3px] pb-1 text-left font-serif text-2xl ${
                   isLogin === t.login
-                    ? 'text-ink shadow-[inset_0_-3px_0_var(--accent)]'
-                    : 'text-muted hover:text-ink'
+                    ? 'border-accent text-ink'
+                    : 'text-muted hover:text-ink border-transparent'
                 }`}
               >
                 {t.label}

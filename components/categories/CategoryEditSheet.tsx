@@ -5,7 +5,7 @@ import { useStore, type Category } from '@/context/StoreContext';
 import { useToast } from '@/context/ToastContext';
 import Sheet from '@/components/ui/Sheet';
 import Button from '@/components/ui/Button';
-import { Label, inputClass } from '@/components/ui/Field';
+import { Label, inputClass, noArrows } from '@/components/ui/Field';
 import ColorSwatches from './ColorSwatches';
 
 function EditForm({ category, onClose }: { category: Category; onClose: () => void }) {
@@ -61,7 +61,7 @@ function EditForm({ category, onClose }: { category: Category; onClose: () => vo
           value={limit}
           onChange={(e) => setLimit(e.target.value)}
           placeholder="No limit"
-          className={`${inputClass} tabular-nums`}
+          className={`${inputClass} ${noArrows} tabular-nums`}
         />
       </div>
       <div>
