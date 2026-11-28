@@ -1,15 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useStore, Expense } from '@/context/StoreContext';
+import { useStore } from '@/context/StoreContext';
 import { useToast } from '@/context/ToastContext';
-import CategoryHubModal from '@/components/CategoryHubModal';
 import MonthPickerModal from '@/components/MonthPickerModal';
 import SpendingAnalyticsCharts from '@/components/SpendingAnalyticsCharts';
-import GlobalSearchModal from '@/components/GlobalSearchModal';
 import Footer from '@/components/Footer';
 import LandingPage from '@/components/LandingPage';
 import { exportToCSV, exportToJSON } from '@/lib/export';
@@ -234,10 +232,7 @@ export default function Home() {
   } = useStore();
 
   const { toast } = useToast();
-  const [isCategoryHubOpen, setIsCategoryHubOpen] = useState(false);
-  const [hubInitialCategoryId, setHubInitialCategoryId] = useState<string | null>(null);
   const [isMonthPickerOpen, setIsMonthPickerOpen] = useState(false);
-  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [isRolloverModalOpen, setIsRolloverModalOpen] = useState(false);
   const [isSalaryModalOpen, setIsSalaryModalOpen] = useState(false);
   const [isMonthDropdownOpen, setIsMonthDropdownOpen] = useState(false);
@@ -260,18 +255,6 @@ export default function Home() {
       day: 'numeric',
       month: 'short',
     });
-  }, []);
-
-  // Keyboard shortcut: Cmd+K / Ctrl+K for Global Search
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        setIsSearchModalOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   // Monthly calculations based on active effective budget (base + rollover)
@@ -423,14 +406,6 @@ export default function Home() {
     router.replace('/auth');
   };
 
-  const handleSelectSearchedExpense = (exp: Expense) => {
-    if (exp.month !== selectedMonth) {
-      setSelectedMonth(exp.month);
-    }
-    setHubInitialCategoryId(exp.categoryId);
-    setIsCategoryHubOpen(true);
-  };
-
   const handleExportMonthCSV = () => {
     const monthExpenses = expenses.filter((e) => e.month === selectedMonth);
     exportToCSV(monthExpenses, categories, `expensi_${selectedMonth}.csv`);
@@ -540,7 +515,7 @@ export default function Home() {
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {/* Quick Search Pill */}
           <button
-            onClick={() => setIsSearchModalOpen(true)}
+            onClick={() => router.push('/search')}
             className="flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/70 px-2.5 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:border-slate-300 hover:bg-white hover:text-slate-900 sm:h-10 sm:gap-2 sm:rounded-2xl sm:px-3.5 dark:border-slate-800/80 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
             title="Search expenses (Cmd+K)"
           >
@@ -1325,8 +1300,7 @@ export default function Home() {
             {categories.length === 0 ? (
               <button
                 onClick={() => {
-                  setHubInitialCategoryId(null);
-                  setIsCategoryHubOpen(true);
+                  router.push('/categories');
                 }}
                 className="flex shrink-0 items-center gap-1.5 rounded-xl border border-dashed border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-500 hover:border-indigo-500 hover:text-indigo-600 dark:border-slate-700 dark:text-slate-400 dark:hover:border-indigo-400 dark:hover:text-indigo-300"
               >
@@ -1339,8 +1313,7 @@ export default function Home() {
                   <button
                     key={c.id}
                     onClick={() => {
-                      setHubInitialCategoryId(c.id);
-                      setIsCategoryHubOpen(true);
+                      router.push(`/categories/${c.id}`);
                     }}
                     className="group flex shrink-0 items-center gap-2 rounded-xl border border-slate-200/90 bg-white/70 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:border-indigo-300 hover:bg-white hover:text-indigo-600 dark:border-slate-700/80 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:border-indigo-500/60 dark:hover:bg-slate-700 dark:hover:text-white"
                     title={`Click to view ${c.name} transactions & details`}
@@ -1357,8 +1330,7 @@ export default function Home() {
                 ))}
                 <button
                   onClick={() => {
-                    setHubInitialCategoryId(null);
-                    setIsCategoryHubOpen(true);
+                    router.push('/categories');
                   }}
                   className="flex shrink-0 items-center gap-1 rounded-xl border border-slate-200/80 bg-white/50 p-1.5 text-slate-500 hover:border-indigo-300 hover:bg-white hover:text-indigo-600 dark:border-slate-700/80 dark:bg-slate-800/40 dark:text-slate-400 dark:hover:border-indigo-500/60 dark:hover:bg-slate-700 dark:hover:text-white"
                   title="Add Category"
@@ -1372,8 +1344,7 @@ export default function Home() {
           {/* Right: View Details & Manage Link Button */}
           <button
             onClick={() => {
-              setHubInitialCategoryId(categories[0]?.id || null);
-              setIsCategoryHubOpen(true);
+              router.push(categories[0] ? `/categories/${categories[0].id}` : '/categories');
             }}
             className="group inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-xl border border-indigo-200/70 bg-indigo-50/70 px-3 py-1.5 text-xs font-bold text-indigo-600 shadow-2xs backdrop-blur-md transition-all hover:border-indigo-300 hover:bg-indigo-100/80 hover:text-indigo-700 sm:self-auto lg:self-center dark:border-indigo-500/30 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:border-indigo-400/50 dark:hover:bg-indigo-900/50 dark:hover:text-indigo-200"
           >
@@ -1395,21 +1366,11 @@ export default function Home() {
       <Footer />
 
       {/* Modals */}
-      <CategoryHubModal
-        isOpen={isCategoryHubOpen}
-        onClose={() => setIsCategoryHubOpen(false)}
-        initialCategoryId={hubInitialCategoryId}
-      />
       <MonthPickerModal
         isOpen={isMonthPickerOpen}
         onClose={() => setIsMonthPickerOpen(false)}
         selectedMonth={selectedMonth}
         onSelectMonth={setSelectedMonth}
-      />
-      <GlobalSearchModal
-        isOpen={isSearchModalOpen}
-        onClose={() => setIsSearchModalOpen(false)}
-        onSelectExpense={handleSelectSearchedExpense}
       />
       <RolloverBreakdownModal
         isOpen={isRolloverModalOpen}
