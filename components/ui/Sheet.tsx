@@ -1,0 +1,58 @@
+'use client';
+
+import { useEffect, useRef, type ReactNode } from 'react';
+import { X } from 'lucide-react';
+
+export default function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      className="sheet"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        // ponytail: the dialog has no padding, so a click whose target is the dialog itself is a backdrop click
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      {open && (
+        <div className="sheet-body">
+          <header className="border-ink mb-4 flex items-center justify-between border-b-2 pb-1">
+            <h2 className="font-serif text-2xl">{title}</h2>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="-mr-3 grid size-11 place-items-center"
+            >
+              <X size={18} />
+            </button>
+          </header>
+          {children}
+        </div>
+      )}
+    </dialog>
+  );
+}

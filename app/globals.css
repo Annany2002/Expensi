@@ -2,8 +2,129 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-inter: 'Inter', sans-serif;
+:root {
+  --paper: #f2ede3;
+  --ink: #141210;
+  --muted: #6b645a;
+  --rule: #cfc6b5;
+  --track: #ddd5c6;
+  --accent: #c2361f;
+}
+
+.dark {
+  --paper: #15130f;
+  --ink: #ede6d8;
+  --muted: #9a9183;
+  --rule: #34302a;
+  --track: #2a2620;
+  --accent: #e2573f;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-track: var(--track);
+  --color-accent: var(--accent);
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
+}
+
+@utility label {
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@utility kicker {
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+@utility row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+@utility figure {
+  font-family: var(--font-serif);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.sheet {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 92dvh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.sheet-body {
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+  padding: 1rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.sheet[open] .sheet-body {
+  animation: sheet-up 200ms ease-out;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sheet {
+    margin: auto;
+    max-width: 32rem;
+  }
+  .sheet-body {
+    border: 2px solid var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] .sheet-body {
+    animation: none;
+  }
+  html,
+  body {
+    transition: none;
+  }
 }
 
 /* Global Cursor Pointer for Interactive Elements */
