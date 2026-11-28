@@ -115,7 +115,6 @@ export function buildMetrics<E extends Entry>(expenses: E[], categories: Categor
     if (e.isEmi) month.emi += e.amount;
     else month.regular += e.amount;
 
-    // Categories are stored per month, so the same name is merged across months.
     const cat = categoryById.get(e.categoryId);
     const name = cat?.name || 'Uncategorised';
     const slot = (byCategory[name] ??= { value: 0, count: 0, color: cat?.color || '#3b82f6' });

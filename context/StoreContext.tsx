@@ -18,7 +18,7 @@ export interface User {
 export interface Category {
   id: string;
   name: string;
-  month?: string;
+  startMonth?: string;
   limit: number;
   spent: number;
   color: string;
@@ -120,6 +120,7 @@ interface StoreContextType {
     updates: { name?: string; limit?: number; color?: string },
   ) => Promise<void>;
   deleteCategory: (id: string) => Promise<void>;
+  mergeCategory: (sourceId: string, targetId: string) => Promise<void>;
   addExpense: (expense: {
     categoryId: string;
     amount: number;
@@ -644,21 +645,24 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  // Category actions throw the server's message, so a refused name reaches the sheet.
+  const categoryRequest = async (url: string, method: string, body?: object) => {
+    const res = await fetch(url, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'Something went wrong');
+    }
+    invalidateCache();
+    await refreshData();
+  };
+
   const addCategory = async (cat: { name: string; limit?: number; color?: string }) => {
     if (!user) return;
-    try {
-      const res = await fetch('/api/categories', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...cat, month: selectedMonth }),
-      });
-      if (res.ok) {
-        invalidateCache();
-        await refreshData();
-      }
-    } catch (err) {
-      console.error('Error adding category:', err);
-    }
+    await categoryRequest('/api/categories', 'POST', { ...cat, month: selectedMonth });
   };
 
   const editCategory = async (
@@ -666,34 +670,17 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     updates: { name?: string; limit?: number; color?: string },
   ) => {
     if (!user) return;
-    try {
-      const res = await fetch(`/api/categories/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updates),
-      });
-      if (res.ok) {
-        invalidateCache();
-        await refreshData();
-      }
-    } catch (err) {
-      console.error('Error editing category:', err);
-    }
+    await categoryRequest(`/api/categories/${id}`, 'PUT', updates);
   };
 
   const deleteCategory = async (id: string) => {
     if (!user) return;
-    try {
-      const res = await fetch(`/api/categories/${id}`, {
-        method: 'DELETE',
-      });
-      if (res.ok) {
-        invalidateCache();
-        await refreshData();
-      }
-    } catch (err) {
-      console.error('Error deleting category:', err);
-    }
+    await categoryRequest(`/api/categories/${id}`, 'DELETE');
+  };
+
+  const mergeCategory = async (sourceId: string, targetId: string) => {
+    if (!user) return;
+    await categoryRequest(`/api/categories/${sourceId}/merge`, 'POST', { targetId });
   };
 
   const addExpense = async (exp: {
@@ -980,6 +967,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
         addCategory,
         editCategory,
         deleteCategory,
+        mergeCategory,
         addExpense,
         editExpense,
         deleteExpense,

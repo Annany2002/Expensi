@@ -3,6 +3,12 @@ import { connectToDatabase } from '@/lib/mongodb';
 import Category from '@/models/Category';
 import Expense from '@/models/Expense';
 import { getAuthUser } from '@/lib/auth';
+import { visibleIn } from '@/lib/categories';
+import { findNameClash } from '@/lib/categoryNames';
+import { currentMonth } from '@/lib/month';
+
+const startOf = (cat: { startMonth?: string; month?: string }) =>
+  cat.startMonth ?? cat.month ?? '0000-00';
 
 export async function GET(req: NextRequest) {
   try {
@@ -12,37 +18,29 @@ export async function GET(req: NextRequest) {
     }
 
     await connectToDatabase();
-    const searchParams = req.nextUrl.searchParams;
-    const month = searchParams.get('month'); // e.g. "2026-08"
+    const month = req.nextUrl.searchParams.get('month'); // e.g. "2026-08"
 
-    const query: Record<string, unknown> = { userId: auth.userId };
-    if (month) {
-      query.month = month;
-    }
+    const categories = await Category.find({ userId: auth.userId }).sort({ createdAt: 1 }).lean();
 
-    const categories = await Category.find(query).sort({ createdAt: 1 }).lean();
-
-    let expensesByCat: Record<string, number> = {};
+    const spentById: Record<string, number> = {};
     if (month) {
       const expenses = await Expense.find({ userId: auth.userId, month }).lean();
-      expensesByCat = expenses.reduce(
-        (acc, exp) => {
-          const catId = exp.categoryId.toString();
-          acc[catId] = (acc[catId] || 0) + exp.amount;
-          return acc;
-        },
-        {} as Record<string, number>,
-      );
+      for (const exp of expenses) {
+        const id = exp.categoryId.toString();
+        spentById[id] = (spentById[id] || 0) + exp.amount;
+      }
     }
 
-    const formattedCategories = categories.map((cat) => ({
-      id: cat._id.toString(),
-      name: cat.name,
-      month: cat.month,
-      limit: cat.limit || 0,
-      color: cat.color || '#ffffff',
-      spent: expensesByCat[cat._id.toString()] || 0,
-    }));
+    const formattedCategories = categories
+      .map((cat) => ({
+        id: cat._id.toString(),
+        name: cat.name,
+        startMonth: startOf(cat),
+        limit: cat.limit || 0,
+        color: cat.color || '#ffffff',
+        spent: spentById[cat._id.toString()] || 0,
+      }))
+      .filter((cat) => !month || visibleIn(month, cat.startMonth, cat.spent));
 
     return NextResponse.json({ categories: formattedCategories });
   } catch (error: unknown) {
@@ -60,19 +58,24 @@ export async function POST(req: NextRequest) {
     }
 
     await connectToDatabase();
-    const body = await req.json();
-    const { name, limit, color, month } = body;
+    const { name, limit, color, month } = await req.json();
 
-    if (!name || typeof name !== 'string') {
+    if (!name || typeof name !== 'string' || !name.trim()) {
       return NextResponse.json({ error: 'Valid category name is required' }, { status: 400 });
     }
+    if (await findNameClash(auth.userId, name)) {
+      return NextResponse.json(
+        { error: `You already have a category called ${name.trim()}` },
+        { status: 409 },
+      );
+    }
 
-    const categoryMonth = month || new Date().toISOString().substring(0, 7);
-
+    const startMonth =
+      typeof month === 'string' && /^\d{4}-\d{2}$/.test(month) ? month : currentMonth();
     const newCategory = await Category.create({
       userId: auth.userId,
       name: name.trim(),
-      month: categoryMonth,
+      startMonth,
       limit: typeof limit === 'number' ? limit : Number(limit) || 0,
       color: color || '#ffffff',
     });
@@ -82,7 +85,7 @@ export async function POST(req: NextRequest) {
         category: {
           id: newCategory._id.toString(),
           name: newCategory.name,
-          month: newCategory.month,
+          startMonth,
           limit: newCategory.limit,
           color: newCategory.color,
           spent: 0,

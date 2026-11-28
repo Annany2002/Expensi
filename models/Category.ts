@@ -3,7 +3,8 @@ import mongoose, { Schema, Model, Document, Types } from 'mongoose';
 export interface ICategory extends Document {
   userId: Types.ObjectId;
   name: string;
-  month: string; // "YYYY-MM"
+  month?: string; // "YYYY-MM": the month this copy belonged to before categories were shared
+  startMonth?: string; // "YYYY-MM": first month the category shows in
   limit?: number;
   color: string;
   createdAt: Date;
@@ -25,8 +26,9 @@ const CategorySchema = new Schema<ICategory>(
     },
     month: {
       type: String,
-      required: [true, 'Month (YYYY-MM) is required'],
-      index: true,
+    },
+    startMonth: {
+      type: String,
     },
     limit: {
       type: Number,
@@ -43,8 +45,7 @@ const CategorySchema = new Schema<ICategory>(
   },
 );
 
-CategorySchema.index({ userId: 1, month: 1 });
-CategorySchema.index({ userId: 1, month: 1, name: 1 });
+CategorySchema.index({ userId: 1, name: 1 });
 
 const Category: Model<ICategory> =
   mongoose.models.Category || mongoose.model<ICategory>('Category', CategorySchema);

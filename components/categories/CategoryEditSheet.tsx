@@ -33,8 +33,8 @@ function EditForm({ category, onClose }: { category: Category; onClose: () => vo
       });
       toast.success('Category updated');
       onClose();
-    } catch {
-      toast.error('Could not update the category');
+    } catch (err) {
+      toast.error('Could not update the category', err instanceof Error ? err.message : undefined);
     } finally {
       setSaving(false);
     }

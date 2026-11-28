@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useStore, type Category } from '@/context/StoreContext';
 import { useToast } from '@/context/ToastContext';
-import { monthTitle } from '@/lib/month';
 import Sheet from '@/components/ui/Sheet';
 import Button from '@/components/ui/Button';
 import { Dot } from './ColorSwatches';
@@ -22,19 +21,21 @@ function Body({
   state: Exclude<MergeState, null>;
   onChange: (s: MergeState) => void;
 }) {
-  const { categories, expenses, selectedMonth, editExpense, deleteCategory } = useStore();
+  const { allCategories, allExpenses, mergeCategory, deleteCategory } = useStore();
   const { toast } = useToast();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const { source } = state;
-  const sourceEntries = expenses.filter((e) => e.categoryId === source.id);
+  const sourceEntries = allExpenses.filter((e) => e.categoryId === source.id);
   const n = sourceEntries.length;
+  const months = new Set(sourceEntries.map((e) => e.month)).size;
   const entriesLabel = `${n} entr${n === 1 ? 'y' : 'ies'}`;
+  const acrossLabel = months > 1 ? ` across ${months} months` : '';
 
   if (state.mode === 'pick') {
-    const targets = categories.filter((c) => c.id !== source.id);
+    const targets = allCategories.filter((c) => c.id !== source.id);
     if (targets.length === 0) {
-      return <p className="text-muted">There are no other categories this month.</p>;
+      return <p className="text-muted">There are no other categories.</p>;
     }
     return (
       <ul>
@@ -62,25 +63,14 @@ function Body({
   if (state.mode === 'confirm') {
     const { target } = state;
     const merge = async () => {
-      if (n === 0) {
-        toast.info(
-          'Nothing to move',
-          `${source.name} has no entries in ${monthTitle(selectedMonth)}`,
-        );
-        onChange(null);
-        return;
-      }
       setBusy(true);
       try {
-        await Promise.all(sourceEntries.map((e) => editExpense(e.id, { categoryId: target.id })));
-        toast.success(
-          'Entries moved',
-          `Moved ${entriesLabel} from ${source.name} to ${target.name}`,
-        );
+        await mergeCategory(source.id, target.id);
+        toast.success('Categories merged', `${source.name} is now part of ${target.name}`);
         onChange(null);
         router.push(`/categories/${target.id}`);
-      } catch {
-        toast.error('Could not move every entry');
+      } catch (err) {
+        toast.error('Could not merge', err instanceof Error ? err.message : undefined);
       } finally {
         setBusy(false);
       }
@@ -88,12 +78,13 @@ function Body({
     return (
       <div className="space-y-5">
         <p>
-          Move all {entriesLabel} from <strong>{source.name}</strong> into{' '}
-          <strong>{target.name}</strong>? {source.name} stays, empty.
+          Move all {entriesLabel}
+          {acrossLabel} from <strong>{source.name}</strong> into <strong>{target.name}</strong>,
+          then remove {source.name}?
         </p>
         <div className="grid gap-2">
           <Button disabled={busy} onClick={merge}>
-            {busy ? 'Moving…' : 'Move all'}
+            {busy ? 'Merging…' : 'Merge'}
           </Button>
           <Button variant="outline" onClick={() => onChange(null)}>
             Cancel
@@ -110,8 +101,8 @@ function Body({
       toast.success('Category deleted', `${source.name} and its entries were removed`);
       onChange(null);
       router.push('/categories');
-    } catch {
-      toast.error('Could not delete the category');
+    } catch (err) {
+      toast.error('Could not delete the category', err instanceof Error ? err.message : undefined);
     } finally {
       setBusy(false);
     }
@@ -119,7 +110,8 @@ function Body({
   return (
     <div className="space-y-5">
       <p>
-        Delete <strong>{source.name}</strong> and its {entriesLabel}? This can&apos;t be undone.
+        Delete <strong>{source.name}</strong> and its {entriesLabel}
+        {acrossLabel}? This removes it from every month and can&apos;t be undone.
       </p>
       <div className="grid gap-2">
         <Button variant="danger" disabled={busy} onClick={remove}>
@@ -144,7 +136,7 @@ export default function MergeSheet({
     state?.mode === 'pick'
       ? `Merge ${state.source.name} into…`
       : state?.mode === 'confirm'
-        ? 'Move entries?'
+        ? 'Merge categories?'
         : 'Delete category?';
   return (
     <Sheet open={state !== null} onClose={() => onChange(null)} title={title}>

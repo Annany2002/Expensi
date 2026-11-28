@@ -39,7 +39,7 @@ export default function CategoryList({
   if (categories.length === 0) {
     return (
       <Section title="Categories" action={action}>
-        <Empty title="No categories for this month">
+        <Empty title="No categories yet">
           <Button className="mt-2" onClick={openNewCategory}>
             New category
           </Button>

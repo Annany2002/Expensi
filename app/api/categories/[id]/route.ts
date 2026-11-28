@@ -3,6 +3,7 @@ import { connectToDatabase } from '@/lib/mongodb';
 import Category from '@/models/Category';
 import Expense from '@/models/Expense';
 import { getAuthUser } from '@/lib/auth';
+import { findNameClash } from '@/lib/categoryNames';
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -15,6 +16,13 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const { id } = await params;
     const body = await req.json();
     const { name, limit, color } = body;
+
+    if (name !== undefined && (await findNameClash(auth.userId, name, id))) {
+      return NextResponse.json(
+        { error: `You already have a category called ${String(name).trim()}` },
+        { status: 409 },
+      );
+    }
 
     const updated = await Category.findOneAndUpdate(
       { _id: id, userId: auth.userId },
@@ -60,13 +68,10 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
       return NextResponse.json({ error: 'Category not found' }, { status: 404 });
     }
 
-    // Cascade delete expenses belonging to this category and user
-    await Expense.deleteMany({ categoryId: id, userId: auth.userId });
+    // Categories are shared by every month, so this removes the category's entries in all months.
+    const { deletedCount } = await Expense.deleteMany({ categoryId: id, userId: auth.userId });
 
-    return NextResponse.json({
-      success: true,
-      message: 'Category and associated expenses deleted',
-    });
+    return NextResponse.json({ success: true, deletedEntries: deletedCount });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Failed to delete category';
     console.error('Error deleting category:', message);
