@@ -9,6 +9,7 @@
   --rule: #cfc6b5;
   --track: #ddd5c6;
   --accent: #c2361f;
+  color-scheme: light;
 }
 
 .dark {
@@ -18,6 +19,7 @@
   --rule: #34302a;
   --track: #2a2620;
   --accent: #e2573f;
+  color-scheme: dark;
 }
 
 @theme inline {

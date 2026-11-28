@@ -22,7 +22,7 @@ export function AmountInput({ className = '', ...props }: InputHTMLAttributes<HT
         inputMode="decimal"
         min="0"
         step="any"
-        className={`figure text-ink placeholder:text-track w-full bg-transparent text-5xl focus:outline-none ${className}`}
+        className={`figure text-ink placeholder:text-muted/40 w-full bg-transparent text-5xl focus:outline-none ${className}`}
         {...props}
       />
     </div>
