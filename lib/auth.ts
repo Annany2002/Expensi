@@ -2,8 +2,14 @@ import { SignJWT, jwtVerify } from 'jose';
 import bcrypt from 'bcryptjs';
 import { NextRequest } from 'next/server';
 
-const SECRET_KEY = process.env.JWT_SECRET || 'expensi_super_secret_jwt_key_2026_secure';
-const key = new TextEncoder().encode(SECRET_KEY);
+// The fallback is public in this repository, so it is only allowed outside production.
+function signingKey(): Uint8Array {
+  const secret = process.env.JWT_SECRET;
+  if (!secret && process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET is not set');
+  }
+  return new TextEncoder().encode(secret || 'expensi_super_secret_jwt_key_2026_secure');
+}
 
 export interface AuthPayload {
   userId: string;
@@ -24,12 +30,12 @@ export async function signToken(payload: AuthPayload): Promise<string> {
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('30d') // 30-day session
-    .sign(key);
+    .sign(signingKey());
 }
 
 export async function verifyToken(token: string): Promise<AuthPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, key, {
+    const { payload } = await jwtVerify(token, signingKey(), {
       algorithms: ['HS256'],
     });
     return {
