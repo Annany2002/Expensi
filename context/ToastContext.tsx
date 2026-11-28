@@ -79,15 +79,29 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     ),
   };
 
-  // An open <dialog> sits in the browser's top layer; re-showing this popover puts the
-  // toast stack above it, so warnings raised inside a sheet stay visible.
+  // An open <dialog> sits in the browser's top layer, above everything shown before it.
+  // Re-showing this popover puts the toasts back on top, both when a toast arrives and
+  // when a sheet opens while toasts are still on screen.
   const stackRef = useRef<HTMLDivElement>(null);
+  const hasToasts = toasts.length > 0;
   useEffect(() => {
     const el = stackRef.current;
     if (!el?.showPopover) return;
-    if (el.matches(':popover-open')) el.hidePopover();
-    if (toasts.length > 0) el.showPopover();
-  }, [toasts]);
+    const raise = () => {
+      if (el.matches(':popover-open')) el.hidePopover();
+      el.showPopover();
+    };
+    if (!hasToasts) {
+      if (el.matches(':popover-open')) el.hidePopover();
+      return;
+    }
+    raise();
+    const observer = new MutationObserver((changes) => {
+      if (changes.some((c) => c.target instanceof HTMLDialogElement && c.target.open)) raise();
+    });
+    observer.observe(document.body, { subtree: true, attributeFilter: ['open'] });
+    return () => observer.disconnect();
+  }, [hasToasts, toasts]);
 
   return (
     <ToastContext.Provider value={{ toasts, addToast, removeToast, toast }}>
@@ -96,7 +110,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <div
         ref={stackRef}
         popover="manual"
-        className="pointer-events-none inset-x-4 top-4 bottom-auto m-0 flex w-auto flex-col gap-2 overflow-visible border-0 bg-transparent p-0 sm:right-6 sm:left-auto sm:w-96"
+        className="pointer-events-none inset-x-4 top-20 bottom-auto m-0 flex w-auto flex-col gap-2 overflow-visible border-0 bg-transparent p-0 sm:right-6 sm:left-auto sm:w-96"
       >
         {toasts.map((t) => (
           <div

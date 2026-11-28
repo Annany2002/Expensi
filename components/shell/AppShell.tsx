@@ -67,7 +67,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
     <ShellContext.Provider value={api}>
       <div className="min-h-dvh lg:grid lg:grid-cols-[12rem_1fr]">
         <TabBar />
-        <div className="mx-auto w-full max-w-5xl px-5 pb-36 lg:px-10 lg:pb-16">
+        <div className="mx-auto w-full max-w-5xl px-5 pb-36 lg:px-10 lg:pb-28">
           <Masthead />
           <main className="pt-8">{children}</main>
         </div>

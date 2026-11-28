@@ -31,7 +31,7 @@ export default function CategoryList({
   const [overId, setOverId] = useState<string | null>(null);
 
   const action = (
-    <Button variant="text" className="-mr-4" onClick={openNewCategory}>
+    <Button variant="text" className="-mr-4" onClick={openNewCategory} aria-label="New category">
       + New
     </Button>
   );
