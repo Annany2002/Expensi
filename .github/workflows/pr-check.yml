@@ -10,7 +10,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Lint, Format & Typecheck
+    name: Lint, Format, Typecheck & Test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -19,7 +19,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install dependencies
@@ -33,3 +33,6 @@ jobs:
 
       - name: Run Prettier Format Check
         run: npm run format:check
+
+      - name: Run Tests
+        run: npm test
