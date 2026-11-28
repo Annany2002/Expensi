@@ -13,6 +13,7 @@ import {
   YAxis,
 } from 'recharts';
 import { useStore, formatINR } from '@/context/StoreContext';
+import { paidWith } from '@/lib/payment';
 import Section from '@/components/ui/Section';
 import Chip from '@/components/ui/Chip';
 import ShareChart, {
@@ -98,7 +99,7 @@ export default function MonthCharts() {
   const byMode = useMemo<SharePoint[]>(() => {
     const map = new Map<string, { value: number; count: number }>();
     expenses.forEach((e) => {
-      const mode = e.isEmi ? 'Card' : e.paymentMethod || 'UPI';
+      const mode = paidWith(e);
       const entry = map.get(mode) ?? { value: 0, count: 0 };
       entry.value += e.amount;
       entry.count += 1;

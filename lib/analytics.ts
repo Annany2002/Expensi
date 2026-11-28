@@ -1,4 +1,5 @@
 import { monthShort, monthTitle, shiftMonth } from './month.ts';
+import { paidWith } from './payment.ts';
 
 interface Entry {
   amount: number;
@@ -42,13 +43,6 @@ export interface RolloverRow {
   surplus: number;
   salary: number | null;
   netSavings: number | null;
-}
-
-export const PAYMENT_MODES = ['UPI', 'Card', 'Cash', 'NetBanking'] as const;
-
-/** EMI instalments are always paid by card, whatever method was stored. */
-export function paidWith(e: { isEmi: boolean; paymentMethod?: string }): string {
-  return e.isEmi ? 'Card' : e.paymentMethod || 'UPI';
 }
 
 const pct = (part: number, whole: number) => (whole > 0 ? ((part / whole) * 100).toFixed(1) : '0');

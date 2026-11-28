@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { formatINR, type Category, type Expense } from '@/context/StoreContext';
 import { monthShort, shortDate } from '@/lib/month';
-import { PAYMENT_MODES, paidWith } from '@/lib/analytics';
+import { PAYMENT_METHODS, emiTag, paidWith } from '@/lib/payment';
 import Section from '@/components/ui/Section';
 import { Label, inputClass } from '@/components/ui/Field';
 import { Dot } from '@/components/categories/ColorSwatches';
@@ -80,7 +80,7 @@ export default function TransactionsTable({
       label: 'Paid with',
       value: mode,
       set: setMode,
-      options: [['all', 'Any method'], ...PAYMENT_MODES.map((m) => [m, m])],
+      options: [['all', 'Any method'], ...PAYMENT_METHODS.map((m) => [m, m])],
     },
     {
       id: 'f-sort',
@@ -152,9 +152,7 @@ export default function TransactionsTable({
             rows.map((e) => {
               const cat = categoryById.get(e.categoryId);
               const date = `${shortDate(e.date)} ${e.date.slice(0, 4)}`;
-              const emi = e.isEmi
-                ? `EMI${e.emiDetails ? ` ${e.emiDetails.installmentIndex}/${e.emiDetails.totalTenure}` : ''}`
-                : null;
+              const emi = emiTag(e);
               return (
                 <tr key={e.id} className="border-rule hover:bg-track/40 border-b">
                   <td className="hidden py-2 pr-4 whitespace-nowrap tabular-nums md:table-cell">

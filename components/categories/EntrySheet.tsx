@@ -8,7 +8,8 @@ import Button from '@/components/ui/Button';
 import Chip from '@/components/ui/Chip';
 import { AmountInput, Label, inputClass } from '@/components/ui/Field';
 import { Dot } from './ColorSwatches';
-import { CONVERT_TENURES, PAYMENT_METHODS } from './constants';
+import { CONVERT_TENURES } from './constants';
+import { PAYMENT_METHODS } from '@/lib/payment';
 import { entryMeta } from './CategoryDetail';
 import { shortDate } from '@/lib/month';
 
@@ -91,12 +92,14 @@ function EditForm({ expense, onDone }: { expense: Expense; onDone: () => void })
       </div>
       <div>
         <Label>Paid with</Label>
+        {expense.isEmi && <p className="text-muted mb-2 text-sm">EMIs are paid by card.</p>}
         <div className="flex flex-wrap gap-2">
-          {PAYMENT_METHODS.map((m) => (
-            <Chip key={m} selected={m === method} onClick={() => setMethod(m)}>
-              {m}
-            </Chip>
-          ))}
+          {!expense.isEmi &&
+            PAYMENT_METHODS.map((m) => (
+              <Chip key={m} selected={m === method} onClick={() => setMethod(m)}>
+                {m}
+              </Chip>
+            ))}
           <Chip selected={recurring} onClick={() => setRecurring((v) => !v)}>
             Recurring bill
           </Chip>

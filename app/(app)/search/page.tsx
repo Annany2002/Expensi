@@ -8,7 +8,7 @@ import Chip from '@/components/ui/Chip';
 import Empty from '@/components/ui/Empty';
 import { ScreenSkeleton } from '@/components/ui/Skeleton';
 import { Dot } from '@/components/categories/ColorSwatches';
-import { PAYMENT_METHODS } from '@/components/categories/constants';
+import { PAYMENT_METHODS, emiTag, paidWith } from '@/lib/payment';
 
 // Rendering is capped; add paging if histories grow past a few thousand entries.
 const MAX_ROWS = 200;
@@ -45,7 +45,7 @@ export default function SearchPage() {
         const cat = categoryById.get(exp.categoryId);
         if (categoryName !== null && cat?.name !== categoryName) return false;
         if (method !== null) {
-          const mode = exp.isEmi ? 'Card' : exp.paymentMethod || 'UPI';
+          const mode = paidWith(exp);
           if (mode !== method) return false;
         }
         if (!q) return true;
@@ -54,7 +54,7 @@ export default function SearchPage() {
           (cat?.name.toLowerCase().includes(q) ?? false) ||
           String(exp.amount).includes(q) ||
           exp.date.includes(q) ||
-          (exp.paymentMethod?.toLowerCase() || 'upi').includes(q)
+          paidWith(exp).toLowerCase().includes(q)
         );
       })
       .sort((a, b) => b.date.localeCompare(a.date));
@@ -137,7 +137,7 @@ export default function SearchPage() {
                     <span className="block truncate">{exp.description}</span>
                     <span className="text-muted block text-xs">
                       {shortDate(exp.date)} {exp.date.slice(0, 4)} · {cat?.name ?? 'Uncategorised'}{' '}
-                      · {exp.isEmi ? 'EMI' : exp.paymentMethod || 'UPI'}
+                      · {[paidWith(exp), emiTag(exp)].filter(Boolean).join(' · ')}
                     </span>
                   </span>
                   <span className="shrink-0 tabular-nums">{formatINR(exp.amount)}</span>

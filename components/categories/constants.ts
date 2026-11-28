@@ -1,18 +1,15 @@
-export const PAYMENT_METHODS = ['UPI', 'Card', 'Cash', 'NetBanking'] as const;
-export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
-
 export const PRESET_COLORS = [
-  '#ef4444',
-  '#f97316',
-  '#f59e0b',
-  '#10b981',
-  '#06b6d4',
-  '#3b82f6',
-  '#6366f1',
-  '#8b5cf6',
-  '#d946ef',
-  '#ec4899',
-  '#64748b',
+  { hex: '#ef4444', name: 'Red' },
+  { hex: '#f97316', name: 'Orange' },
+  { hex: '#f59e0b', name: 'Amber' },
+  { hex: '#10b981', name: 'Green' },
+  { hex: '#06b6d4', name: 'Cyan' },
+  { hex: '#3b82f6', name: 'Blue' },
+  { hex: '#6366f1', name: 'Indigo' },
+  { hex: '#8b5cf6', name: 'Violet' },
+  { hex: '#d946ef', name: 'Fuchsia' },
+  { hex: '#ec4899', name: 'Pink' },
+  { hex: '#64748b', name: 'Slate' },
 ];
 
 // The two lists differ on purpose: they match what the add form and the convert prompt offered before.

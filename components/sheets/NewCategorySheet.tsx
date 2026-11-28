@@ -15,7 +15,7 @@ function NewCategoryForm({ onClose }: { onClose: () => void }) {
   const { toast } = useToast();
   const [name, setName] = useState('');
   const [limit, setLimit] = useState('');
-  const [color, setColor] = useState(PRESET_COLORS[6]);
+  const [color, setColor] = useState(PRESET_COLORS[6].hex);
   const [saving, setSaving] = useState(false);
 
   const submit = async (e: FormEvent) => {

@@ -10,11 +10,8 @@ import Chip from '@/components/ui/Chip';
 import Empty from '@/components/ui/Empty';
 import { AmountInput, Label, inputClass } from '@/components/ui/Field';
 import { Dot } from '@/components/categories/ColorSwatches';
-import {
-  EMI_TENURES,
-  PAYMENT_METHODS,
-  type PaymentMethod,
-} from '@/components/categories/constants';
+import { EMI_TENURES } from '@/components/categories/constants';
+import { PAYMENT_METHODS, type PaymentMethod } from '@/lib/payment';
 
 interface Props {
   open: boolean;

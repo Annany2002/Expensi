@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useStore, type Category, type Expense } from '@/context/StoreContext';
 import { monthTitle, shortDate } from '@/lib/month';
+import { emiTag, paidWith } from '@/lib/payment';
 import Bar from '@/components/ui/Bar';
 import Button from '@/components/ui/Button';
 import Section from '@/components/ui/Section';
@@ -24,10 +25,7 @@ interface Props {
 }
 
 export function entryMeta(e: Expense, extra?: string): string {
-  const parts = [shortDate(e.date), extra, e.paymentMethod ?? 'UPI'];
-  if (e.isEmi && e.emiDetails) {
-    parts.push(`EMI ${e.emiDetails.installmentIndex}/${e.emiDetails.totalTenure}`);
-  }
+  const parts = [shortDate(e.date), extra, paidWith(e), emiTag(e)];
   if (e.isRecurring) parts.push('Recurring');
   return parts.filter(Boolean).join(' · ');
 }
@@ -62,7 +60,7 @@ export default function CategoryDetail({
         e.description.toLowerCase().includes(q) ||
         String(e.amount).includes(q) ||
         e.date.includes(q) ||
-        (e.paymentMethod?.toLowerCase().includes(q) ?? false),
+        paidWith(e).toLowerCase().includes(q),
     );
   }, [entries, hiddenIds, query]);
 
