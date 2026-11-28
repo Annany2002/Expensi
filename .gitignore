@@ -46,3 +46,6 @@ scratch/
 
 # brainstorming mockups
 .superpowers/
+
+# category move backups (contain user data)
+migration-backups/

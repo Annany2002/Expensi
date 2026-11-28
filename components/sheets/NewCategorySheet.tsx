@@ -29,10 +29,10 @@ function NewCategoryForm({ onClose }: { onClose: () => void }) {
     setSaving(true);
     try {
       await addCategory({ name: trimmed, limit: isNaN(parsed) ? 0 : parsed, color });
-      toast.success('Category created', `${trimmed} added to ${monthTitle(selectedMonth)}`);
+      toast.success('Category created', `${trimmed} shows from ${monthTitle(selectedMonth)} on`);
       onClose();
-    } catch {
-      toast.error('Could not create the category');
+    } catch (err) {
+      toast.error('Could not create the category', err instanceof Error ? err.message : undefined);
     } finally {
       setSaving(false);
     }

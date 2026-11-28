@@ -81,7 +81,7 @@ export default function CategoriesView({ selectedId }: { selectedId?: string }) 
           />
         ) : selectedId ? (
           <Empty title="Not in this month">
-            <p>This category belongs to another month.</p>
+            <p>This category starts in a later month.</p>
             <Link href="/categories" className="text-ink mt-3 inline-block underline">
               See this month&apos;s categories
             </Link>

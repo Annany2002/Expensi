@@ -158,13 +158,13 @@ function ConvertForm({ expense, onDone }: { expense: Expense; onDone: () => void
 }
 
 function MoveList({ expense, onDone }: { expense: Expense; onDone: () => void }) {
-  const { categories, editExpense } = useStore();
+  const { allCategories, editExpense } = useStore();
   const { toast } = useToast();
   const { busy, run } = useAction(onDone);
-  const targets = categories.filter((c) => c.id !== expense.categoryId);
+  const targets = allCategories.filter((c) => c.id !== expense.categoryId);
 
   if (targets.length === 0) {
-    return <p className="text-muted">There are no other categories this month.</p>;
+    return <p className="text-muted">There are no other categories.</p>;
   }
   return (
     <ul>
