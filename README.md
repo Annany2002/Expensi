@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="public/logo.svg" alt="Expensi Logo" width="96" height="96" />
+  <img src="public/logo.svg" alt="Expensi logo" width="96" height="96" />
   <h1>Expensi</h1>
-  <p><strong>Modern Multi-Month Budget & Expense Ledger</strong></p>
+  <p><strong>Know what you can spend today.</strong></p>
 
   <p>
     <a href="https://nextjs.org"><img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" /></a>
@@ -9,105 +9,105 @@
     <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript" alt="TypeScript 5" /></a>
     <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?style=flat-square&logo=tailwind-css" alt="Tailwind CSS 4" /></a>
     <a href="https://www.mongodb.com"><img src="https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat-square&logo=mongodb" alt="MongoDB" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg?style=flat-square" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/PWA-Standalone-purple?style=flat-square" alt="PWA Standalone" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-C2361F.svg?style=flat-square" alt="MIT License" /></a>
   </p>
 </div>
 
 ---
 
 <div align="center">
-  <img src="public/dashboard-preview.png" alt="Expensi Dashboard Preview" width="100%" />
+  <img src="public/dashboard-preview.png" alt="The Today screen" width="100%" />
 </div>
 
 ---
 
-A full-stack, high-performance financial management application built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS 4**, **MongoDB (Mongoose)**, and **Progressive Web App (PWA)** standalone capabilities.
+Expensi is a monthly budget and expense tracker. You set a budget, log what you spend, and it tells you how much is safe to spend each day for the rest of the month.
 
----
-
-## Highlights
-
-- **TypeUI Public Landing Page**: Minimalist, high-craft public homepage for non-authenticated visitors showcasing live dashboard previews and core mechanics.
-- **Secure Authentication & Routing**: JWT-based session cookies with `jose` and `bcryptjs` password encryption, with frictionless navigation back to home.
-- **Multi-Month Ledger**: Independent billing cycle tracking with quick month dropdown navigation.
-- **Daily Safe Pace & Burn Projection**: Real-time burn rate calculations (`₹/day`) and dynamic daily safe spend allowances based on remaining days in the month.
-- **Interactive Drag & Drop Hub**: Drag-and-drop expense reassignment across categories and batch category merging.
-- **Automated EMI Schedule Engine**: Convert any one-off expense into recurring monthly installments across 3 to 36 months.
-- **Smart Budget Rollover**: Automatically calculates previous month surpluses and rolls unused budget into the current month.
-- **Macro Spending Intelligence (`/analytics`)**: Lifetime spending trajectories, category breakdowns, payment mode metrics, and searchable transaction ledger.
-- **0ms Client-Side SWR Caching**: Instant month switching and page hydration via in-memory caching and session persistence.
-- **Mobile-First & PWA Standalone**: Designed for all screen sizes (mobile, tablet, desktop) and installable as a standalone native app on iOS and Android.
-- **Data Portability**: Instant CSV export per month or all-time, plus complete JSON database backup snapshots.
-
----
+It is styled like a printed newspaper: serif headlines, cream paper, ruled lines and one red accent. It has light and dark themes, works on phones first, and can be installed as an app.
 
 ## Features
 
-### 1. Dashboard & Month Management
+### Today
 
-- **Active Monthly Budget**: Set custom monthly allowances with real-time remaining budget calculations and daily pace forecasting.
-- **Dynamic Category Bento Grid**: Create custom categories with individual spending limits, custom color badges, and progress meters.
-- **Fast Expense Logging**: Log expenses with payment methods (UPI, Card, Cash, NetBanking) and instant visual categorization.
-- **Global Search (`Cmd+K` / `Ctrl+K`)**: Rapidly search expenses across all recorded months with live category and payment method filters.
+- **This month at a glance:** what you have spent, what is left, and a safe amount to spend per day.
+- **Pace:** for the current month, the date your money runs out at today's spending rate.
+- **Income and savings:** a monthly salary (set once, or changed per month) and what you saved.
+- **Where it went:** each category against its limit, with overspending shown in red.
+- **Charts:** spending by day, by category and by payment method.
 
-### 2. EMI Amortization Engine
+### Categories
 
-- **One-Click EMI Conversion**: Turn large transactions into recurring monthly installments.
-- **Series Linking & Management**: Edit or delete single installments or remove entire remaining EMI series across all future months.
+- Create categories with a colour and an optional monthly limit.
+- Open a category to see, search, edit and delete its entries.
+- **Move** an entry to another category, by tapping or by dragging on desktop.
+- **Merge** two categories into one.
 
-### 3. Spending Analytics & Visualizations
+### Expenses and EMIs
 
-- **Interactive Visualizers**: Powered by Recharts (Area charts for monthly trajectories, Donut charts for category mix, and Bar charts for payment methods).
-- **Responsive Transaction Ledger**: Dual-view ledger displaying interactive card feeds on mobile viewports and rich data tables on desktop.
+- Log an expense with a note, a date and how you paid: UPI, Card, Cash or NetBanking.
+- Mark bills as recurring.
+- **EMIs:** split a purchase into monthly instalments over 3, 6, 9, 12 or 24 months. An existing expense can be split over 3 to 12 months. Delete one instalment, or the whole plan.
 
-### 4. Client Caching & Performance
+### Budget rollover
 
-- **Stale-While-Revalidate (SWR)**: Visited months render immediately from cache in 0ms without loading spinners or layout shifts.
-- **Background Sync & Invalidation**: Data updates automatically revalidate against MongoDB and flush outdated cache entries.
+- Money you don't spend in one month is added to the next month's budget. You can switch this off.
+
+### Analytics
+
+- All-time totals, month-by-month figures, spending by category and payment method, and a table of every entry you can filter.
+
+### Search
+
+- Search every month at once by note, amount, category or payment method. Press `Cmd+K` or `Ctrl+K` to open it.
+
+### Your data
+
+- Export one month or every month as CSV, or download a full JSON backup.
+- Each account sees only its own data. There are no ads and no trackers.
+- Months you have already opened show instantly, because they are kept in the browser for the session.
 
 ---
 
-## Tech Stack
+## Tech stack
 
-| Layer               | Technology                                                                                       |
-| ------------------- | ------------------------------------------------------------------------------------------------ |
-| **Framework**       | [Next.js 16](https://nextjs.org/) (App Router, Server Actions, Route Handlers)                   |
-| **UI & Core**       | [React 19](https://react.dev/), [TypeScript 5](https://www.typescriptlang.org/)                  |
-| **Styling**         | [Tailwind CSS 4](https://tailwindcss.com/) (Fluid utilities, Glassmorphism, Dark/Light mode)     |
-| **Database & ODM**  | [MongoDB Atlas](https://www.mongodb.com/) via [Mongoose](https://mongoosejs.com/)                |
-| **Auth & Security** | JWT via [jose](https://github.com/panva/jose) + [bcryptjs](https://github.com/dcodeIO/bcrypt.js) |
-| **Charts**          | [Recharts](https://recharts.org/)                                                                |
-| **Icons**           | [Lucide React](https://lucide.dev/)                                                              |
-| **Deployment**      | [Vercel](https://vercel.com/)                                                                    |
+| Part          | Technology                                                                                                                                |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Framework** | [Next.js 16](https://nextjs.org/) (App Router, Route Handlers)                                                                            |
+| **UI**        | [React 19](https://react.dev/), [TypeScript 5](https://www.typescriptlang.org/)                                                           |
+| **Styling**   | [Tailwind CSS 4](https://tailwindcss.com/), Instrument Serif and Instrument Sans, light and dark                                          |
+| **Database**  | [MongoDB Atlas](https://www.mongodb.com/) via [Mongoose](https://mongoosejs.com/)                                                         |
+| **Sign-in**   | Session cookies signed with [jose](https://github.com/panva/jose), passwords hashed with [bcryptjs](https://github.com/dcodeIO/bcrypt.js) |
+| **Charts**    | [Recharts](https://recharts.org/)                                                                                                         |
+| **Icons**     | [Lucide React](https://lucide.dev/)                                                                                                       |
+| **Hosting**   | [Vercel](https://vercel.com/)                                                                                                             |
 
 ---
 
-## Getting Started
+## Getting started
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Annany2002/Expensi.git
 cd Expensi
 ```
 
-### 2. Install Dependencies
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 3. Configure Environment Variables
+### 3. Set environment variables
 
-Create a `.env.local` file in the root directory:
+Create a `.env.local` file in the root folder:
 
 ```env
 MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/expensi?retryWrites=true&w=majority
 JWT_SECRET=your-secure-jwt-secret-key-min-32-chars
 ```
 
-### 4. Run Development Server
+### 4. Run the development server
 
 ```bash
 npm run dev
@@ -117,33 +117,35 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## Mobile Installation (PWA)
+## Install on a phone
 
 ### iOS (Safari)
 
-1. Open your deployed URL in **Safari**.
-2. Tap the **Share** button at the bottom.
-3. Tap **"Add to Home Screen"** and tap **Add**.
+1. Open the site in **Safari**.
+2. Tap the **Share** button.
+3. Tap **"Add to Home Screen"**, then **Add**.
 
 ### Android (Chrome)
 
-1. Open your deployed URL in **Chrome**.
-2. Tap the **3 dots menu** in the top right.
+1. Open the site in **Chrome**.
+2. Tap the **three-dot menu** in the top right.
 3. Tap **"Install app"** (or **"Add to Home screen"**).
 
 ---
 
-## Available Scripts
+## Commands
 
-| Command             | Description                                              |
-| ------------------- | -------------------------------------------------------- |
-| `npm run dev`       | Start local development server                           |
-| `npm run build`     | Compile and build production bundle                      |
-| `npm run start`     | Start production server                                  |
-| `npm run check`     | Run typecheck (`tsc`), ESLint, and Prettier verification |
-| `npm run format`    | Format codebase using Prettier                           |
-| `npm run typecheck` | Run TypeScript type checking without emitting files      |
-| `npm run lint`      | Run ESLint checks                                        |
+| Command                | What it does                                              |
+| ---------------------- | --------------------------------------------------------- |
+| `npm run dev`          | Start the development server                              |
+| `npm run build`        | Build for production                                      |
+| `npm run start`        | Run the production build                                  |
+| `npm test`             | Run the tests for the money calculations                  |
+| `npm run check`        | Run the type check, lint, format check and tests together |
+| `npm run typecheck`    | Check TypeScript types                                    |
+| `npm run lint`         | Run ESLint (`lint:fix` fixes what it can)                 |
+| `npm run format`       | Format the code with Prettier                             |
+| `npm run format:check` | Check formatting without changing files                   |
 
 ---
 
