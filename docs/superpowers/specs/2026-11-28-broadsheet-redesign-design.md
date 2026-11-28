@@ -47,23 +47,47 @@ A **bottom sheet** is a panel that slides up from the bottom of the screen.
   category, each opening a sheet listing target categories. Desktop also keeps the
   existing drag-and-drop.
 - **Category colours** stay, shown only as an 8px square next to the name.
-- `components/TransactionHistoryModal.tsx` is unused and is deleted.
+- **Today also keeps the month charts** (daily spend, category mix, payment
+  methods) that sit at the bottom of the dashboard now, restyled.
+- **Today also keeps the pace details:** burn rate per day, "on track" / "runs out
+  on <date>" status, days left, and the all-time total with a link to Analytics.
+- **Category editing:** the store already supports renaming a category and changing
+  its limit and colour, but no screen offers it today. The Category screen adds an
+  "Edit" sheet for it.
+- **Unused files deleted:** `TransactionHistoryModal.tsx`, `AddCategoryModal.tsx`,
+  `CategoryCard.tsx` (none are imported anywhere), plus every pop-up replaced above.
+
+### Fixes made along the way
+
+- The dashboard's "all-time CSV" and "JSON backup" currently export only the
+  selected month. The settings sheet exports all months, matching Analytics.
+- The add-expense date defaults to today in the phone's own time zone. Today it
+  uses UTC, so between midnight and 5:30 am in India it picks yesterday.
+
+### Out of scope
+
+- App icons and `logo.svg` (indigo gradient) stay as they are; the masthead uses a
+  text wordmark. A Broadsheet icon set can follow separately.
+- Default theme stays dark for first-time visitors (current behaviour); the saved
+  choice is respected.
+- Store actions still swallow server errors (existing behaviour); not changed here.
 
 ## Style kit
 
 ### Colour
 
-| Token | Light     | Dark      | Use                                            |
-| ----- | --------- | --------- | ---------------------------------------------- |
-| paper | `#F2EDE3` | `#15130F` | Page and sheet background                      |
-| ink   | `#141210` | `#EDE6D8` | Text, heavy rules, filled bars, primary button |
-| muted | `#6B645A` | `#9A9183` | Secondary text, labels                         |
-| rule  | `#CFC6B5` | `#34302A` | Thin row dividers                              |
-| track | `#DDD5C6` | `#2A2620` | Empty part of progress bars                    |
-| red   | `#C2361F` | `#E2573F` | Section kickers, active state, over-limit      |
+| Token  | Light     | Dark      | Use                                            |
+| ------ | --------- | --------- | ---------------------------------------------- |
+| paper  | `#F2EDE3` | `#15130F` | Page and sheet background                      |
+| ink    | `#141210` | `#EDE6D8` | Text, heavy rules, filled bars, primary button |
+| muted  | `#6B645A` | `#9A9183` | Secondary text, labels                         |
+| rule   | `#CFC6B5` | `#34302A` | Thin row dividers                              |
+| track  | `#DDD5C6` | `#2A2620` | Empty part of progress bars                    |
+| accent | `#C2361F` | `#E2573F` | Section kickers, active state, over-limit      |
 
 Over-limit always shows text ("Over by ₹1,140") as well as red, so meaning never
-depends on colour alone. Text contrast meets WCAG AA in both themes.
+depends on colour alone. Measured contrast against paper: ink 16.0 / 14.9, muted
+5.0 / 6.0, accent 4.7 / 5.0 (light / dark) — all pass WCAG AA (4.5).
 
 ### Type
 
