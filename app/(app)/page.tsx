@@ -34,7 +34,6 @@ export default function TodayPage() {
           <SpendHero
             spent={spent}
             budget={budget}
-            runway={runway}
             onEditBudget={() => setSheet('budget')}
             onOpenRollover={() => setSheet('rollover')}
           />

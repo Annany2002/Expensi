@@ -12,6 +12,4 @@ export const PRESET_COLORS = [
   { hex: '#64748b', name: 'Slate' },
 ];
 
-// The two lists differ on purpose: they match what the add form and the convert prompt offered before.
 export const EMI_TENURES = [3, 6, 9, 12, 24];
-export const CONVERT_TENURES = [3, 6, 9, 12];
