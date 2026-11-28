@@ -8,6 +8,8 @@ import React, {
   useCallback,
   ReactNode,
 } from 'react';
+import { useToast } from '@/context/ToastContext';
+import { monthTitle } from '@/lib/month';
 
 export interface User {
   id: string;
@@ -597,6 +599,37 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       fetchData(selectedMonth);
     }
   }, [user, selectedMonth, fetchData]);
+
+  // Opening the current month copies last month's recurring bills into it, once per month.
+  const { toast } = useToast();
+  const recurringChecked = React.useRef<string | null>(null);
+  useEffect(() => {
+    const month = getCurrentMonthString();
+    if (!user || selectedMonth !== month || recurringChecked.current === `${user.id}|${month}`) {
+      return;
+    }
+    recurringChecked.current = `${user.id}|${month}`;
+    (async () => {
+      try {
+        const res = await fetch('/api/expenses/recurring', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ month }),
+        });
+        const { created } = res.ok ? await res.json() : { created: 0 };
+        if (created > 0) {
+          invalidateCache();
+          await fetchData(month, true);
+          toast.info(
+            `Added ${created} recurring bill${created === 1 ? '' : 's'}`,
+            `Copied from last month into ${monthTitle(month)}`,
+          );
+        }
+      } catch (err) {
+        console.error('Error copying recurring bills:', err);
+      }
+    })();
+  }, [user, selectedMonth, fetchData, invalidateCache, toast]);
 
   const refreshData = async () => {
     await fetchData(selectedMonth, true);
