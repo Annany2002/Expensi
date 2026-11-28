@@ -1,18 +1,24 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import { Instrument_Sans, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 import { StoreProvider } from '@/context/StoreContext';
 import { ToastProvider } from '@/context/ToastContext';
 
-const inter = Inter({ subsets: ['latin'] });
+const serif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-instrument-serif',
+});
+const sans = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument-sans' });
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f8fafd' },
-    { media: '(prefers-color-scheme: dark)', color: '#060813' },
+    { media: '(prefers-color-scheme: light)', color: '#F2EDE3' },
+    { media: '(prefers-color-scheme: dark)', color: '#15130F' },
   ],
 };
 
@@ -43,10 +49,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body
-        className={`${inter.className} bg-ambient-mesh min-h-screen text-slate-900 antialiased transition-colors duration-200 dark:text-slate-100`}
-      >
+    <html lang="en" className={`dark ${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Applies the saved theme before first paint; dark stays the default, as in the store. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(localStorage.getItem('expensi-theme')==='light')document.documentElement.classList.remove('dark')}catch(e){}",
+          }}
+        />
+      </head>
+      <body className="bg-paper text-ink min-h-dvh font-sans antialiased">
         <ToastProvider>
           <StoreProvider>{children}</StoreProvider>
         </ToastProvider>

@@ -1,7 +1,8 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback } from 'react';
-import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from 'lucide-react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -79,71 +80,51 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     ),
   };
 
-  const getToastIcon = (type: ToastType) => {
-    switch (type) {
-      case 'success':
-        return <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-500" />;
-      case 'error':
-        return <AlertCircle size={16} className="mt-0.5 shrink-0 text-rose-500" />;
-      case 'warning':
-        return <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-500" />;
-      case 'info':
-      default:
-        return <Info size={16} className="mt-0.5 shrink-0 text-indigo-500" />;
-    }
-  };
+  // While a sheet is open, everything outside it is inert: unclickable and hidden from screen
+  // readers. So the toasts are drawn inside the topmost open sheet, or in the page otherwise.
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const update = () => {
+      const open = document.querySelectorAll('dialog[open]');
+      setHost((open[open.length - 1] as HTMLElement | undefined) ?? document.body);
+    };
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(document.body, { subtree: true, attributeFilter: ['open'] });
+    return () => observer.disconnect();
+  }, []);
 
-  const getToastBorderGlow = (type: ToastType) => {
-    switch (type) {
-      case 'success':
-        return 'border-emerald-500/30 shadow-emerald-500/10';
-      case 'error':
-        return 'border-rose-500/30 shadow-rose-500/10';
-      case 'warning':
-        return 'border-amber-500/30 shadow-amber-500/10';
-      case 'info':
-      default:
-        return 'border-indigo-500/30 shadow-indigo-500/10';
-    }
-  };
+  const stack = (
+    <div className="pointer-events-none fixed inset-x-4 top-20 z-50 flex flex-col gap-2 sm:right-6 sm:left-auto sm:w-96">
+      {toasts.map((t) => (
+        <div
+          key={t.id}
+          role={t.type === 'error' ? 'alert' : 'status'}
+          className={`bg-ink text-paper pointer-events-auto flex items-start justify-between gap-3 px-4 py-3 text-sm ${
+            t.type === 'error' || t.type === 'warning' ? 'border-accent border-l-4' : ''
+          }`}
+        >
+          <div>
+            <p className="font-semibold">{t.title}</p>
+            {t.description && <p className="mt-0.5 opacity-80">{t.description}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={() => removeToast(t.id)}
+            aria-label="Dismiss"
+            className="-my-3 -mr-4 grid size-11 shrink-0 place-items-center opacity-70 hover:opacity-100"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <ToastContext.Provider value={{ toasts, addToast, removeToast, toast }}>
       {children}
-
-      {/* Floating Toast Notification Container */}
-      <div className="pointer-events-none fixed top-5 right-5 z-9999 flex w-full max-w-sm flex-col gap-2.5 px-4 sm:px-0">
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            className={`glass-panel animate-in slide-in-from-top-3 fade-in pointer-events-auto flex items-start justify-between gap-3 rounded-2xl border p-3.5 shadow-xl backdrop-blur-2xl transition-all duration-300 ${getToastBorderGlow(
-              t.type,
-            )}`}
-          >
-            <div className="flex items-start gap-2.5">
-              {getToastIcon(t.type)}
-              <div>
-                <p className="text-xs leading-tight font-bold text-slate-900 dark:text-white">
-                  {t.title}
-                </p>
-                {t.description && (
-                  <p className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    {t.description}
-                  </p>
-                )}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => removeToast(t.id)}
-              className="shrink-0 rounded-lg p-1 text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-slate-200"
-              title="Dismiss"
-            >
-              <X size={13} />
-            </button>
-          </div>
-        ))}
-      </div>
+      {host && createPortal(stack, host)}
     </ToastContext.Provider>
   );
 }

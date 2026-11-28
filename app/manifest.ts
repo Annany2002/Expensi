@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       'Track monthly expenses, manage custom categories, plan EMIs, and monitor your total spending in INR.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#060813',
-    theme_color: '#060813',
+    background_color: '#15130F',
+    theme_color: '#15130F',
     orientation: 'portrait-primary',
     icons: [
       {
