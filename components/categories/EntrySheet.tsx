@@ -8,7 +8,7 @@ import Button from '@/components/ui/Button';
 import Chip from '@/components/ui/Chip';
 import { AmountInput, Label, inputClass } from '@/components/ui/Field';
 import { Dot } from './ColorSwatches';
-import { CONVERT_TENURES } from './constants';
+import { EMI_TENURES } from './constants';
 import { PAYMENT_METHODS } from '@/lib/payment';
 import { entryMeta } from './CategoryDetail';
 import { shortDate } from '@/lib/month';
@@ -140,7 +140,7 @@ function ConvertForm({ expense, onDone }: { expense: Expense; onDone: () => void
       <div>
         <Label>Months</Label>
         <div className="flex flex-wrap gap-2">
-          {CONVERT_TENURES.map((t) => (
+          {EMI_TENURES.map((t) => (
             <Chip key={t} selected={t === tenure} onClick={() => setTenure(t)}>
               {t} mo
             </Chip>
@@ -195,6 +195,34 @@ function MoveList({ expense, onDone }: { expense: Expense; onDone: () => void })
   );
 }
 
+function useDeleteWithUndo(onDone: () => void) {
+  const { addExpense, deleteExpense } = useStore();
+  const { addToast } = useToast();
+  return async (expense: Expense) => {
+    onDone();
+    await deleteExpense(expense.id);
+    addToast({
+      type: 'info',
+      title: 'Entry deleted',
+      description: expense.description,
+      duration: 6000,
+      action: {
+        label: 'Undo',
+        onClick: () =>
+          addExpense({
+            categoryId: expense.categoryId,
+            amount: expense.amount,
+            date: expense.date,
+            description: expense.description,
+            paymentMethod: expense.paymentMethod,
+            isRecurring: expense.isRecurring,
+          }),
+      },
+    });
+  };
+}
+
+/** Only EMI instalments get this question; other entries are deleted with Undo. */
 function DeleteConfirm({
   expense,
   onDone,
@@ -207,57 +235,40 @@ function DeleteConfirm({
   const { deleteExpense } = useStore();
   const { toast } = useToast();
   const { busy, run } = useAction(onDone);
-  const emi = expense.isEmi ? expense.emiDetails : null;
+  const emi = expense.emiDetails;
 
   return (
     <div className="space-y-5">
       <p>
         {emi
           ? `This is instalment ${emi.installmentIndex} of ${emi.totalTenure}. Delete just this month, or the whole plan?`
-          : "Delete this entry? This can't be undone."}
+          : 'Delete just this month, or the whole EMI plan?'}
       </p>
       <div className="grid gap-2">
-        {expense.isEmi ? (
-          <>
-            <Button
-              variant="danger"
-              disabled={busy}
-              onClick={() =>
-                run(async () => {
-                  await deleteExpense(expense.id, false);
-                  toast.success('Instalment deleted');
-                })
-              }
-            >
-              Delete this month only
-            </Button>
-            <Button
-              variant="danger"
-              disabled={busy}
-              onClick={() =>
-                run(async () => {
-                  await deleteExpense(expense.id, true);
-                  toast.success('EMI plan deleted');
-                })
-              }
-            >
-              Delete whole EMI plan
-            </Button>
-          </>
-        ) : (
-          <Button
-            variant="danger"
-            disabled={busy}
-            onClick={() =>
-              run(async () => {
-                await deleteExpense(expense.id);
-                toast.success('Entry deleted');
-              })
-            }
-          >
-            Delete
-          </Button>
-        )}
+        <Button
+          variant="danger"
+          disabled={busy}
+          onClick={() =>
+            run(async () => {
+              await deleteExpense(expense.id, false);
+              toast.success('Instalment deleted');
+            })
+          }
+        >
+          Delete this month only
+        </Button>
+        <Button
+          variant="danger"
+          disabled={busy}
+          onClick={() =>
+            run(async () => {
+              await deleteExpense(expense.id, true);
+              toast.success('EMI plan deleted');
+            })
+          }
+        >
+          Delete whole EMI plan
+        </Button>
         <Button variant="outline" onClick={onKeep}>
           Keep
         </Button>
@@ -278,6 +289,7 @@ function Entry({
   onClose: () => void;
 }) {
   const { formatINR } = useStore();
+  const deleteWithUndo = useDeleteWithUndo(onClose);
 
   if (mode === 'edit') return <EditForm expense={expense} onDone={onClose} />;
   if (mode === 'convert') return <ConvertForm expense={expense} onDone={onClose} />;
@@ -302,7 +314,9 @@ function Entry({
           <li key={a.mode}>
             <button
               type="button"
-              onClick={() => setMode(a.mode)}
+              onClick={() =>
+                a.mode === 'delete' && !expense.isEmi ? deleteWithUndo(expense) : setMode(a.mode)
+              }
               className={`row hover:bg-track/40 w-full text-left ${a.danger ? 'text-accent' : ''}`}
             >
               {a.label}

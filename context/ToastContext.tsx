@@ -11,6 +11,7 @@ export interface ToastItem {
   title: string;
   description?: string;
   type: ToastType;
+  action?: { label: string; onClick: () => void };
 }
 
 interface ToastContextType {
@@ -39,10 +40,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       title,
       description,
       type = 'info',
+      action,
       duration = 3500,
     }: Omit<ToastItem, 'id'> & { duration?: number }) => {
       const id = Math.random().toString(36).substring(2, 9);
-      setToasts((prev) => [...prev, { id, title, description, type }]);
+      setToasts((prev) => [...prev, { id, title, description, type, action }]);
 
       if (duration > 0) {
         setTimeout(() => {
@@ -108,6 +110,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <p className="font-semibold">{t.title}</p>
             {t.description && <p className="mt-0.5 opacity-80">{t.description}</p>}
           </div>
+          {t.action && (
+            <button
+              type="button"
+              onClick={() => {
+                removeToast(t.id);
+                t.action?.onClick();
+              }}
+              className="-my-3 min-h-11 shrink-0 px-2 text-xs font-semibold tracking-[0.08em] uppercase underline underline-offset-4"
+            >
+              {t.action.label}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => removeToast(t.id)}

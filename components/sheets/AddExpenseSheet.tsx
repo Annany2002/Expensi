@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useStore } from '@/context/StoreContext';
 import { useToast } from '@/context/ToastContext';
 import { defaultExpenseDate } from '@/lib/month';
@@ -13,6 +13,8 @@ import { Dot } from '@/components/categories/ColorSwatches';
 import { EMI_TENURES } from '@/components/categories/constants';
 import { PAYMENT_METHODS, type PaymentMethod } from '@/lib/payment';
 
+const RECENT_COUNT = 5;
+
 interface Props {
   open: boolean;
   initialCategoryId?: string;
@@ -21,7 +23,15 @@ interface Props {
 }
 
 function AddExpenseForm({ initialCategoryId, onClose, onNeedCategory }: Omit<Props, 'open'>) {
-  const { categories, selectedMonth, addExpense, createEmiSchedule, formatINR } = useStore();
+  const {
+    categories,
+    allCategories,
+    allExpenses,
+    selectedMonth,
+    addExpense,
+    createEmiSchedule,
+    formatINR,
+  } = useStore();
   const { toast } = useToast();
 
   const [amount, setAmount] = useState('');
@@ -37,6 +47,24 @@ function AddExpenseForm({ initialCategoryId, onClose, onNeedCategory }: Omit<Pro
   const [isEmi, setIsEmi] = useState(false);
   const [tenure, setTenure] = useState(6);
   const [saving, setSaving] = useState(false);
+
+  // Each month has its own copy of a category, so an old entry is matched to this month's by name.
+  const recent = useMemo(() => {
+    const nameById = new Map(allCategories.map((c) => [c.id, c.name]));
+    const seen = new Set<string>();
+    const picks = [];
+    for (const e of [...allExpenses].sort((a, b) => b.date.localeCompare(a.date))) {
+      if (e.isEmi) continue;
+      const name = nameById.get(e.categoryId);
+      const category = categories.find((c) => c.id === e.categoryId || c.name === name);
+      const key = `${e.description.toLowerCase()}|${e.amount}|${category?.id}`;
+      if (!category || seen.has(key)) continue;
+      seen.add(key);
+      picks.push({ ...e, categoryId: category.id });
+      if (picks.length === RECENT_COUNT) break;
+    }
+    return picks;
+  }, [allExpenses, allCategories, categories]);
 
   if (categories.length === 0) {
     return (
@@ -114,6 +142,31 @@ function AddExpenseForm({ initialCategoryId, onClose, onNeedCategory }: Omit<Pro
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
       />
+
+      {recent.length > 0 && (
+        <div>
+          <Label>Recent</Label>
+          <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
+            {recent.map((e) => (
+              <Chip
+                key={e.id}
+                selected={false}
+                onClick={() => {
+                  setAmount(String(e.amount));
+                  setCategoryId(e.categoryId);
+                  setDescription(e.description);
+                  setIsEmi(false);
+                  if (PAYMENT_METHODS.includes(e.paymentMethod as PaymentMethod)) {
+                    setPaymentMethod(e.paymentMethod as PaymentMethod);
+                  }
+                }}
+              >
+                {e.description} · {formatINR(e.amount)}
+              </Chip>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div>
         <Label>Category</Label>

@@ -2,19 +2,17 @@
 
 import { useStore } from '@/context/StoreContext';
 import { currentMonth, monthTitle } from '@/lib/month';
-import type { Runway } from '@/lib/budget';
 import Bar from '@/components/ui/Bar';
 import Button from '@/components/ui/Button';
 
 interface Props {
   spent: number;
   budget: number | null;
-  runway: Runway | null;
   onEditBudget: () => void;
   onOpenRollover: () => void;
 }
 
-export default function SpendHero({ spent, budget, runway, onEditBudget, onOpenRollover }: Props) {
+export default function SpendHero({ spent, budget, onEditBudget, onOpenRollover }: Props) {
   const { selectedMonth, previousMonthSurplus, enableRollover, formatINR } = useStore();
   const hasBudget = budget !== null && budget > 0;
   const remaining = hasBudget ? budget - spent : 0;
@@ -35,9 +33,7 @@ export default function SpendHero({ spent, budget, runway, onEditBudget, onOpenR
           >
             {remaining < 0
               ? `Over budget by ${formatINR(-remaining)}`
-              : runway && runway.daysRemaining > 0
-                ? `${formatINR(remaining)} left · ${formatINR(Math.round(runway.safeDailyAllowance))} a day`
-                : `${formatINR(remaining)} left`}
+              : `${formatINR(remaining)} left`}
           </p>
           <Bar value={spent} max={budget} label="Budget used" className="mt-5" />
           <div className="mt-2 flex items-baseline justify-between gap-3">
