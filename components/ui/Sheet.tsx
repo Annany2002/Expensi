@@ -33,7 +33,7 @@ export default function Sheet({
         onClose();
       }}
       onClick={(e) => {
-        // ponytail: the dialog has no padding, so a click whose target is the dialog itself is a backdrop click
+        // The dialog has no padding, so a click whose target is the dialog itself is a backdrop click
         if (e.target === e.currentTarget) onClose();
       }}
     >

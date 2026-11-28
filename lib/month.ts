@@ -30,3 +30,9 @@ export function defaultExpenseDate(month: string, now = new Date()): string {
   const today = localISODate(now);
   return today.startsWith(month) ? today : `${month}-01`;
 }
+
+export function shiftMonth(month: string, delta: number): string {
+  const d = monthDate(month);
+  d.setMonth(d.getMonth() + delta);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+}

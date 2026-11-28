@@ -9,7 +9,7 @@ import Empty from '@/components/ui/Empty';
 import { Dot } from '@/components/categories/ColorSwatches';
 import { PAYMENT_METHODS } from '@/components/categories/constants';
 
-// ponytail: rendering is capped; add paging if histories grow past a few thousand entries.
+// Rendering is capped; add paging if histories grow past a few thousand entries.
 const MAX_ROWS = 200;
 const RECENT_ROWS = 20;
 
