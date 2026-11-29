@@ -13,6 +13,12 @@ test('a category shows from its first month, or when it has entries', () => {
   assert.equal(visibleIn('2026-09', '2026-10', 500), true);
 });
 
+test('a category deleted from a month stops showing from that month, unless it has entries', () => {
+  assert.equal(visibleIn('2026-10', '2026-04', 0, '2026-10'), true);
+  assert.equal(visibleIn('2026-11', '2026-04', 0, '2026-10'), false);
+  assert.equal(visibleIn('2026-12', '2026-04', 900, '2026-10'), true);
+});
+
 const at = (s: string) => new Date(s);
 test('per-month copies merge into the oldest, with the newest settings', () => {
   const plan = planMerge([

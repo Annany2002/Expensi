@@ -104,7 +104,7 @@ export default function CategoryDetail({
           Merge
         </Button>
         <Button variant="outline" onClick={onDelete}>
-          Delete
+          Remove
         </Button>
       </div>
 

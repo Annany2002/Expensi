@@ -36,11 +36,12 @@ export async function GET(req: NextRequest) {
         id: cat._id.toString(),
         name: cat.name,
         startMonth: startOf(cat),
+        endMonth: cat.endMonth,
         limit: cat.limit || 0,
         color: cat.color || '#ffffff',
         spent: spentById[cat._id.toString()] || 0,
       }))
-      .filter((cat) => !month || visibleIn(month, cat.startMonth, cat.spent));
+      .filter((cat) => !month || visibleIn(month, cat.startMonth, cat.spent, cat.endMonth));
 
     return NextResponse.json({ categories: formattedCategories });
   } catch (error: unknown) {
@@ -63,15 +64,45 @@ export async function POST(req: NextRequest) {
     if (!name || typeof name !== 'string' || !name.trim()) {
       return NextResponse.json({ error: 'Valid category name is required' }, { status: 400 });
     }
-    if (await findNameClash(auth.userId, name)) {
+    const startMonth =
+      typeof month === 'string' && /^\d{4}-\d{2}$/.test(month) ? month : currentMonth();
+
+    const clash = await findNameClash(auth.userId, name);
+    if (clash?.endMonth && clash.endMonth < startMonth) {
+      // It was deleted from an earlier month, so bring it back instead of refusing the name.
+      const revived = await Category.findByIdAndUpdate(
+        clash._id,
+        {
+          name: name.trim(),
+          limit: typeof limit === 'number' ? limit : Number(limit) || 0,
+          color: color || '#ffffff',
+          $unset: { endMonth: 1 },
+        },
+        { new: true },
+      ).lean();
+      if (revived) {
+        return NextResponse.json(
+          {
+            category: {
+              id: revived._id.toString(),
+              name: revived.name,
+              startMonth: startOf(revived),
+              limit: revived.limit || 0,
+              color: revived.color,
+              spent: 0,
+            },
+          },
+          { status: 201 },
+        );
+      }
+    }
+    if (clash) {
       return NextResponse.json(
         { error: `You already have a category called ${name.trim()}` },
         { status: 409 },
       );
     }
 
-    const startMonth =
-      typeof month === 'string' && /^\d{4}-\d{2}$/.test(month) ? month : currentMonth();
     const newCategory = await Category.create({
       userId: auth.userId,
       name: name.trim(),

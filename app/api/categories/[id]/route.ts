@@ -4,6 +4,7 @@ import Category from '@/models/Category';
 import Expense from '@/models/Expense';
 import { getAuthUser } from '@/lib/auth';
 import { findNameClash } from '@/lib/categoryNames';
+import { shiftMonth } from '@/lib/month';
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -60,16 +61,42 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const month = req.nextUrl.searchParams.get('month');
+    if (!month || !/^\d{4}-\d{2}$/.test(month)) {
+      return NextResponse.json(
+        { error: 'Which month to delete from is required' },
+        { status: 400 },
+      );
+    }
+
     await connectToDatabase();
     const { id } = await params;
 
-    const deleted = await Category.findOneAndDelete({ _id: id, userId: auth.userId });
-    if (!deleted) {
+    const category = await Category.findOne({ _id: id, userId: auth.userId });
+    if (!category) {
       return NextResponse.json({ error: 'Category not found' }, { status: 404 });
     }
 
-    // Categories are shared by every month, so this removes the category's entries in all months.
-    const { deletedCount } = await Expense.deleteMany({ categoryId: id, userId: auth.userId });
+    // Only this month's entries go. Other months keep theirs, so deleting from one month
+    // can never erase another month's spending.
+    const { deletedCount } = await Expense.deleteMany({
+      categoryId: id,
+      userId: auth.userId,
+      month,
+    });
+
+    const lastMonth = shiftMonth(month, -1);
+    const endMonth =
+      category.endMonth && category.endMonth < lastMonth ? category.endMonth : lastMonth;
+    const startMonth = category.startMonth ?? category.month ?? '0000-00';
+    const hasEntries = await Expense.exists({ categoryId: id, userId: auth.userId });
+
+    if (!hasEntries && endMonth < startMonth) {
+      await category.deleteOne();
+    } else {
+      category.endMonth = endMonth;
+      await category.save();
+    }
 
     return NextResponse.json({ success: true, deletedEntries: deletedCount });
   } catch (error: unknown) {

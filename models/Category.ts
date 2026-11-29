@@ -5,6 +5,7 @@ export interface ICategory extends Document {
   name: string;
   month?: string; // "YYYY-MM": the month this copy belonged to before categories were shared
   startMonth?: string; // "YYYY-MM": first month the category shows in
+  endMonth?: string; // "YYYY-MM": last month it shows in, set when it is deleted from a later month
   limit?: number;
   color: string;
   createdAt: Date;
@@ -28,6 +29,9 @@ const CategorySchema = new Schema<ICategory>(
       type: String,
     },
     startMonth: {
+      type: String,
+    },
+    endMonth: {
       type: String,
     },
     limit: {
