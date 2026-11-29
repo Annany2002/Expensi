@@ -7,6 +7,7 @@ import { useToast } from '@/context/ToastContext';
 import Sheet from '@/components/ui/Sheet';
 import Button from '@/components/ui/Button';
 import { Dot } from './ColorSwatches';
+import { monthTitle } from '@/lib/month';
 
 export type MergeState =
   | { mode: 'pick'; source: Category }
@@ -21,7 +22,7 @@ function Body({
   state: Exclude<MergeState, null>;
   onChange: (s: MergeState) => void;
 }) {
-  const { allCategories, allExpenses, mergeCategory, deleteCategory } = useStore();
+  const { allCategories, allExpenses, mergeCategory, deleteCategory, selectedMonth } = useStore();
   const { toast } = useToast();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -94,11 +95,17 @@ function Body({
     );
   }
 
+  const monthName = monthTitle(selectedMonth);
+  const here = sourceEntries.filter((e) => e.month === selectedMonth).length;
+  const hereLabel =
+    here === 0
+      ? 'It has no entries this month'
+      : `Its ${here} entr${here === 1 ? 'y' : 'ies'} in ${monthName} will be deleted`;
   const remove = async () => {
     setBusy(true);
     try {
       await deleteCategory(source.id);
-      toast.success('Category deleted', `${source.name} and its entries were removed`);
+      toast.success('Category removed', `${source.name} no longer shows from ${monthName} on`);
       onChange(null);
       router.push('/categories');
     } catch (err) {
@@ -110,12 +117,12 @@ function Body({
   return (
     <div className="space-y-5">
       <p>
-        Delete <strong>{source.name}</strong> and its {entriesLabel}
-        {acrossLabel}? This removes it from every month and can&apos;t be undone.
+        Remove <strong>{source.name}</strong> from {monthName} onward? {hereLabel}. Earlier months,
+        and any later month with entries, keep it.
       </p>
       <div className="grid gap-2">
         <Button variant="danger" disabled={busy} onClick={remove}>
-          {busy ? 'Deleting…' : 'Delete category'}
+          {busy ? 'Removing…' : 'Remove category'}
         </Button>
         <Button variant="outline" onClick={() => onChange(null)}>
           Keep
@@ -137,7 +144,7 @@ export default function MergeSheet({
       ? `Merge ${state.source.name} into…`
       : state?.mode === 'confirm'
         ? 'Merge categories?'
-        : 'Delete category?';
+        : 'Remove category?';
   return (
     <Sheet open={state !== null} onClose={() => onChange(null)} title={title}>
       {state && <Body state={state} onChange={onChange} />}

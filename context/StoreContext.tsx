@@ -708,7 +708,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
 
   const deleteCategory = async (id: string) => {
     if (!user) return;
-    await categoryRequest(`/api/categories/${id}`, 'DELETE');
+    await categoryRequest(`/api/categories/${id}?month=${selectedMonth}`, 'DELETE');
   };
 
   const mergeCategory = async (sourceId: string, targetId: string) => {

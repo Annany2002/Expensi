@@ -3,9 +3,14 @@ export function nameKey(name: string): string {
   return name.trim().toLowerCase();
 }
 
-/** A category shows in a month from its first month on, or in any month it has entries. */
-export function visibleIn(month: string, startMonth: string, spent: number): boolean {
-  return startMonth <= month || spent > 0;
+/** A category shows from its first month until its last one, and in any month it has entries. */
+export function visibleIn(
+  month: string,
+  startMonth: string,
+  spent: number,
+  endMonth?: string,
+): boolean {
+  return (startMonth <= month && (!endMonth || month <= endMonth)) || spent > 0;
 }
 
 export interface StoredCategory {
